@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — LeadWase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0A0A0A;
+    --accent: #00C896;
+    --accent2: #00A37A;
+    --bg: #F7F6F2;
+    --white: #FFFFFF;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --radius: 16px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --error: #EF4444;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    flex: 1; background: #0A0A0A; color: #fff;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3rem; position: relative; overflow: hidden;
+  }
+  .left-panel::before {
+    content: '';
+    position: absolute; top: -100px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,200,150,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .left-panel::after {
+    content: '';
+    position: absolute; bottom: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,200,150,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .panel-logo {
+    font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;
+    color: #fff; text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
+  .panel-content { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0; }
+  .panel-content h2 {
+    font-family: var(--font-display); font-size: 2.5rem; font-weight: 800;
+    line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -0.02em;
+  }
+  .panel-content h2 em { font-style: normal; color: var(--accent); }
+  .panel-content p { color: rgba(255,255,255,0.5); line-height: 1.7; font-size: 0.95rem; margin-bottom: 2rem; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .feature-list li {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.9rem; color: rgba(255,255,255,0.7);
+  }
+  .feature-list li::before {
+    content: '✓'; width: 20px; height: 20px;
+    background: var(--accent); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+  }
+  .panel-footer { font-size: 0.8rem; color: rgba(255,255,255,0.3); }
+  .card-mockup-small {
+    width: 200px; height: 120px; background: linear-gradient(135deg, #141414, #1e1e1e);
+    border-radius: 14px; padding: 16px; margin: 2rem 0;
+    border: 1px solid rgba(0,200,150,0.2);
+    position: relative; overflow: hidden;
+  }
+  .card-mockup-small::before {
+    content: 'LW'; position: absolute; bottom: 12px; right: 16px;
+    font-family: var(--font-display); font-size: 1.2rem; font-weight: 800;
+    color: rgba(255,255,255,0.1);
+  }
+  .mock-nfc { width: 22px; height: 22px; border: 1.5px solid rgba(0,200,150,0.4); border-radius: 50%; }
+  .mock-name { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; margin-top: 20px; }
+  .mock-title { font-size: 0.65rem; opacity: 0.5; margin-top: 3px; }
+  .mock-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.3)} }
+
+  /* RIGHT PANEL (FORM) */
+  .right-panel {
+    width: 520px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 3rem 2rem;
+    background: var(--bg);
+  }
+  .form-container { width: 100%; max-width: 400px; }
+  .form-header { margin-bottom: 2rem; }
+  .form-header h1 {
+    font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; margin-bottom: 8px;
+  }
+  .form-header p { color: var(--muted); font-size: 0.9rem; }
+
+  /* TABS */
+  .auth-tabs { display: flex; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 2rem; }
+  .auth-tab {
+    flex: 1; text-align: center; padding: 10px; border-radius: 8px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all .2s;
+    color: var(--muted);
+  }
+  .auth-tab.active { background: var(--primary); color: #fff; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: var(--font-body); font-size: 0.9rem;
+    background: #fff; transition: border-color .2s; outline: none;
+    color: var(--primary);
+  }
+  .form-group input:focus { border-color: var(--accent); }
+  .form-group input.invalid { border-color: var(--error); }
+  .input-group { position: relative; }
+  .input-group input { padding-right: 44px; }
+  .input-icon {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    cursor: pointer; color: var(--muted); font-size: 1rem; user-select: none;
+  }
+  .field-error { font-size: 0.75rem; color: var(--error); margin-top: 4px; display: none; }
+  .field-error.show { display: block; }
+
+  .form-options { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .form-options label { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+  .form-options input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+  .forgot-link { font-size: 0.85rem; color: var(--accent); text-decoration: none; font-weight: 600; }
+  .forgot-link:hover { text-decoration: underline; }
+
+  .btn-submit {
+    width: 100%; padding: 14px;
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 10px;
+    font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all .2s; letter-spacing: 0.02em;
+  }
+  .btn-submit:hover { background: #333; transform: translateY(-1px); }
+  .btn-submit.loading { opacity: 0.7; pointer-events: none; }
+
+  .form-divider {
+    display: flex; align-items: center; gap: 12px; margin: 20px 0;
+    color: var(--muted); font-size: 0.8rem;
+  }
+  .form-divider::before, .form-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .social-btn {
+    width: 100%; padding: 12px; border: 1.5px solid var(--border);
+    background: #fff; border-radius: 10px;
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all .2s; color: var(--primary);
+  }
+  .social-btn:hover { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+  .form-footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 20px; }
+  .form-footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+  /* ERROR ALERT */
+  .alert {
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
+    font-size: 0.875rem; display: none;
+  }
+  .alert.show { display: flex; align-items: center; gap: 10px; }
+  .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+  .alert-success { background: #F0FDF4; border: 1px solid #86EFAC; color: #166534; }
+
+  /* PASSWORD STRENGTH */
+  .pwd-strength { margin-top: 6px; }
+  .pwd-strength-bar { display: flex; gap: 4px; margin-bottom: 4px; }
+  .pwd-bar-seg { flex: 1; height: 3px; background: var(--border); border-radius: 2px; transition: background .3s; }
+  .pwd-bar-seg.weak { background: #EF4444; }
+  .pwd-bar-seg.medium { background: #F59E0B; }
+  .pwd-bar-seg.strong { background: var(--accent); }
+  .pwd-strength-text { font-size: 0.75rem; color: var(--muted); }
+
+  /* FORGOT PASSWORD MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: var(--radius); padding: 2rem;
+    width: 100%; max-width: 420px; margin: 1rem;
+  }
+  .modal h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+  .modal p { color: var(--muted); font-size: 0.875rem; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-modal {
+    flex: 1; padding: 12px; border-radius: 10px;
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--border); background: #fff;
+    transition: all .2s;
+  }
+  .btn-modal.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-modal.primary:hover { background: #333; }
+
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    .left-panel { min-height: 40vh; padding: 2rem; }
+    .right-panel { width: 100%; padding: 2rem 1.5rem; }
+    .panel-content h2 { font-size: 1.8rem; }
+    .card-mockup-small { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <a href="index.html" class="panel-logo">
+    <div class="panel-logo-dot"></div>
+    LeadWase
+  </a>
+
+  <div class="panel-content">
+    <div class="card-mockup-small">
+      <div class="mock-nfc"></div>
+      <div class="mock-name">Votre Nom <span class="mock-dot"></span></div>
+      <div class="mock-title">Votre titre · Votre entreprise</div>
+    </div>
+    <h2>Gérez votre<br>profil <em>digital</em><br>partout</h2>
+    <p>Connectez-vous à votre compte LeadWase pour accéder à votre dashboard, modifier vos infos et suivre vos connexions.</p>
+    <ul class="feature-list">
+      <li>Profil complet et partageable</li>
+      <li>QR Code & NFC intégrés</li>
+      <li>Analytics en temps réel</li>
+      <li>Échange de contacts simplifié</li>
+    </ul>
+  </div>
+
+  <div class="panel-footer">© 2026 LeadWase · Tous droits réservés</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="form-container">
+    <div class="form-header">
+      <h1 id="formTitle">Bon retour ! 👋</h1>
+      <p id="formSubtitle">Connectez-vous à votre compte LeadWase</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Se connecter</div>
+      <div class="auth-tab" onclick="switchTab('register')">Créer un compte</div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="alert alert-error" id="alertError">
+      <span>⚠️</span>
+      <span id="alertErrorMsg">Identifiants incorrects. Veuillez réessayer.</span>
+    </div>
+    <div class="alert alert-success" id="alertSuccess">
+      <span>✅</span>
+      <span id="alertSuccessMsg">Connexion réussie ! Redirection…</span>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Adresse email</label>
+        <input type="email" id="loginEmail" placeholder="jean@exemple.com" required>
+        <div class="field-error" id="err-login-email">Email invalide</div>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <div class="input-group">
+          <input type="password" id="loginPwd" placeholder="••••••••" required>
+          <span class="input-icon" onclick="togglePwd('loginPwd', this)">👁</span>
+        </div>
+      </div>
+      <div class="form-options">
+        <label><input type="checkbox"> Se souvenir de moi</label>
+        <a href="#" class="forgot-link" onclick="openForgot(event)">Mot de passe oublié ?</a>
+      </div>
+      <button type="submit" class="btn-submit" id="btnLogin">Se connecter →</button>
+
+      <div class="form-divider">ou</div>
+      <button type="button" class="social-btn" onclick="socialLogin()">
+        <span>🌐</span> Continuer avec Google
+      </button>
+
+      <div class="form-footer">
+        Pas encore de compte ? <a href="#" onclick="switchTab('register'); return false;">Commander ma carte</a>
+      </div>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>Nom complet</label>
+        <input type="text" id="regName" placeholder="Jean-Pierre Koffi" required>
+        <div class="field-error" id="err-reg-name">Nom requis</div>
+      </div>
+      <div class="form-group">
+        <label>Adresse email</label>
+        <input type="email" id="regEmail" placeholder="jean@exemple.com" required>
+        <div class="field-error" id="err-reg-email">Email invalide</div>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <div class="input-group">
+          <input type="password" id="regPwd" placeholder="Minimum 8 caractères" required oninput="checkPwdStrength(this.value)">
+          <span class="input-icon" onclick="togglePwd('regPwd', this)">👁</span>
+        </div>
+        <div class="pwd-strength" id="pwdStrength" style="display:none;">
+          <div class="pwd-strength-bar">
+            <div class="pwd-bar-seg" id="seg1"></div>
+            <div class="pwd-bar-seg" id="seg2"></div>
+            <div class="pwd-bar-seg" id="seg3"></div>
+            <div class="pwd-bar-seg" id="seg4"></div>
+          </div>
+          <div class="pwd-strength-text" id="pwdStrengthText">Faible</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirmer le mot de passe</label>
+        <div class="input-group">
+          <input type="password" id="regPwd2" placeholder="Répéter le mot de passe" required>
+          <span class="input-icon" onclick="togglePwd('regPwd2', this)">👁</span>
+        </div>
+        <div class="field-error" id="err-reg-pwd">Les mots de passe ne correspondent pas</div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex; align-items:flex-start; gap:8px; font-weight:400; cursor:pointer;">
+          <input type="checkbox" id="acceptTerms" style="margin-top:2px; accent-color:var(--accent);">
+          <span style="font-size:0.8rem; color:var(--muted);">
+            J'accepte les <a href="#" style="color:var(--accent);">Conditions d'utilisation</a> et la <a href="#" style="color:var(--accent);">Politique de confidentialité</a>
+          </span>
+        </label>
+        <div class="field-error" id="err-terms">Veuillez accepter les conditions</div>
+      </div>
+      <button type="submit" class="btn-submit" id="btnRegister">Créer mon compte →</button>
+
+      <div class="form-footer">
+        Vous avez déjà une carte ? <a href="#" onclick="switchTab('login'); return false;">Se connecter</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal">
+    <h2>🔑 Mot de passe oublié</h2>
+    <p>Entrez votre adresse email. Nous vous enverrons un lien pour réinitialiser votre mot de passe.</p>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="forgotEmail" placeholder="jean@exemple.com">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal" onclick="closeForgot()">Annuler</button>
+      <button class="btn-modal primary" onclick="sendReset()">Envoyer le lien →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    const isLogin = tab === 'login';
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+      t.classList.toggle('active', isLogin ? i === 0 : i === 1);
+    });
+    document.getElementById('loginForm').style.display = isLogin ? '' : 'none';
+    document.getElementById('registerForm').style.display = isLogin ? 'none' : '';
+    document.getElementById('formTitle').textContent = isLogin ? 'Bon retour ! 👋' : 'Créer un compte';
+    document.getElementById('formSubtitle').textContent = isLogin
+      ? 'Connectez-vous à votre compte LeadWase'
+      : 'Rejoignez la communauté LeadWase';
+    hideAlerts();
+  }
+
+  function togglePwd(id, icon) {
+    const input = document.getElementById(id);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    icon.textContent = show ? '🙈' : '👁';
+  }
+
+  function checkPwdStrength(pwd) {
+    const bar = document.getElementById('pwdStrength');
+    bar.style.display = pwd ? '' : 'none';
+    const segs = [1,2,3,4].map(i => document.getElementById('seg'+i));
+    const text = document.getElementById('pwdStrengthText');
+    const levels = [
+      pwd.length >= 4, pwd.length >= 8,
+      /[A-Z]/.test(pwd) && /[0-9]/.test(pwd),
+      /[!@#$%^&*]/.test(pwd) && pwd.length >= 10
+    ];
+    const score = levels.filter(Boolean).length;
+    const classes = ['weak', 'medium', 'medium', 'strong'];
+    const labels = ['Très faible', 'Faible', 'Moyen', 'Fort'];
+    segs.forEach((s, i) => { s.className = 'pwd-bar-seg'; if (i < score) s.classList.add(classes[score - 1]); });
+    text.textContent = score > 0 ? labels[score - 1] : '';
+  }
+
+  function hideAlerts() {
+    document.getElementById('alertError').classList.remove('show');
+    document.getElementById('alertSuccess').classList.remove('show');
+  }
+
+  function showError(msg) {
+    hideAlerts();
+    document.getElementById('alertErrorMsg').textContent = msg;
+    document.getElementById('alertError').classList.add('show');
+  }
+
+  function showSuccess(msg) {
+    hideAlerts();
+    document.getElementById('alertSuccessMsg').textContent = msg;
+    document.getElementById('alertSuccess').classList.add('show');
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const pwd = document.getElementById('loginPwd').value;
+    const btn = document.getElementById('btnLogin');
+    if (!email || !pwd) { showError('Veuillez remplir tous les champs.'); return; }
+    btn.textContent = 'Connexion en cours…';
+    btn.classList.add('loading');
+    setTimeout(() => {
+      btn.classList.remove('loading');
+      btn.textContent = 'Se connecter →';
+      // Simulate success (any credentials work in demo)
+      showSuccess('Connexion réussie ! Redirection vers votre tableau de bord…');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+    }, 1500);
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    let valid = true;
+    const name = document.getElementById('regName').value;
+    const email = document.getElementById('regEmail').value;
+    const pwd = document.getElementById('regPwd').value;
+    const pwd2 = document.getElementById('regPwd2').value;
+    const terms = document.getElementById('acceptTerms').checked;
+    if (!name) { document.getElementById('err-reg-name').classList.add('show'); valid = false; }
+    else document.getElementById('err-reg-name').classList.remove('show');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById('err-reg-email').classList.add('show'); valid = false; }
+    else document.getElementById('err-reg-email').classList.remove('show');
+    if (pwd !== pwd2) { document.getElementById('err-reg-pwd').classList.add('show'); valid = false; }
+    else document.getElementById('err-reg-pwd').classList.remove('show');
+    if (!terms) { document.getElementById('err-terms').classList.add('show'); valid = false; }
+    else document.getElementById('err-terms').classList.remove('show');
+    if (!valid) return;
+    const btn = document.getElementById('btnRegister');
+    btn.textContent = 'Création en cours…'; btn.classList.add('loading');
+    setTimeout(() => {
+      btn.classList.remove('loading'); btn.textContent = 'Créer mon compte →';
+      showSuccess('Compte créé avec succès ! Redirection…');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+    }, 1600);
+  }
+
+  function socialLogin() {
+    showSuccess('Connexion Google en cours…');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
+  }
+
+  function openForgot(e) { e.preventDefault(); document.getElementById('forgotModal').classList.add('show'); }
+  function closeForgot() { document.getElementById('forgotModal').classList.remove('show'); }
+  function sendReset() {
+    const email = document.getElementById('forgotEmail').value;
+    if (!email) return;
+    closeForgot();
+    showSuccess(`Lien de réinitialisation envoyé à ${email}`);
+  }
+</script>
+</body>
+</html>

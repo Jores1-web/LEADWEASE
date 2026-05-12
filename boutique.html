@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique — LeadWase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0A0A0A;
+    --accent: #00C896;
+    --accent2: #00A37A;
+    --bg: #F7F6F2;
+    --white: #FFFFFF;
+    --card: #FFFFFF;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --radius: 16px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --error: #EF4444;
+    --success: #10B981;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--primary);
+  }
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(247,246,242,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; text-decoration: none; color: var(--primary); }
+  .nav-back { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .nav-back:hover { color: var(--accent); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 50px;
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: all .2s; border: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-dark { background: var(--primary); color: #fff; }
+  .btn-dark:hover { background: #333; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--primary); }
+  .btn-outline:hover { border-color: var(--primary); }
+  .btn-lg { padding: 14px 32px; font-size: 1rem; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* LAYOUT */
+  .page-wrapper { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem; }
+  .page-header { text-align: center; margin-bottom: 3rem; }
+  .page-header h1 {
+    font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; margin-bottom: .5rem;
+  }
+  .page-header p { color: var(--muted); font-size: 1rem; }
+
+  /* STEPS BAR */
+  .steps-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin-bottom: 3rem;
+  }
+  .step-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.85rem; font-weight: 600; color: var(--muted);
+  }
+  .step-item.active { color: var(--accent); }
+  .step-item.done { color: var(--success); }
+  .step-num-circle {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--border); color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+    transition: all .3s;
+  }
+  .step-item.active .step-num-circle { background: var(--accent); color: #fff; }
+  .step-item.done .step-num-circle { background: var(--success); color: #fff; }
+  .step-connector { width: 60px; height: 2px; background: var(--border); margin: 0 8px; }
+  .step-connector.done { background: var(--success); }
+
+  /* PRODUCTS GRID */
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .product-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    transition: all .3s; position: relative;
+  }
+  .product-card:hover, .product-card.selected {
+    border-color: var(--accent); transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,200,150,0.12);
+  }
+  .product-card.selected::after {
+    content: '✓'; position: absolute; top: 12px; right: 12px;
+    width: 28px; height: 28px; background: var(--accent); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .product-img {
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    position: relative; overflow: hidden;
+  }
+  .product-img.dark { background: #0A0A0A; }
+  .product-img.light { background: #F3F4F6; }
+  .product-img.gold { background: linear-gradient(135deg, #1a1a0a, #2a2a10); }
+  .card-preview {
+    width: 180px; height: 108px; border-radius: 12px;
+    display: flex; flex-direction: column;
+    padding: 14px; position: relative; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .card-preview.black { background: #0A0A0A; color: #fff; }
+  .card-preview.white { background: #FFFFFF; color: #0A0A0A; border: 1px solid #eee; }
+  .card-preview.gold-card { background: linear-gradient(135deg, #8B6914 0%, #D4AF37 50%, #8B6914 100%); color: #fff; }
+  .card-preview.green { background: linear-gradient(135deg, #00A37A, #00C896); color: #fff; }
+  .card-preview-name { font-family: var(--font-display); font-size: 0.75rem; font-weight: 700; margin-top: auto; }
+  .card-preview-title { font-size: 0.55rem; opacity: 0.6; }
+  .card-preview-logo { position: absolute; top: 10px; right: 10px; font-family: var(--font-display); font-size: 0.8rem; font-weight: 800; opacity: 0.6; }
+  .card-preview-nfc { position: absolute; top: 10px; left: 10px; width: 20px; height: 20px; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 50%; }
+  .product-info { padding: 20px; }
+  .product-badge {
+    display: inline-block; font-size: 0.7rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 8px;
+    background: rgba(0,200,150,0.1); color: var(--accent);
+  }
+  .product-badge.gold-badge { background: rgba(212,175,55,0.15); color: #B8941F; }
+  .product-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .product-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  .product-price { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+  .product-price span { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+
+  /* FORM */
+  .checkout-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; }
+  @media (max-width: 900px) { .checkout-layout { grid-template-columns: 1fr; } }
+  .form-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
+  .form-section h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: var(--font-body); font-size: 0.9rem; background: #fff;
+    transition: border-color .2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-hint { font-size: 0.75rem; color: var(--muted); }
+  .form-error { font-size: 0.75rem; color: var(--error); display: none; }
+  .form-error.show { display: block; }
+  .form-divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* ORDER SUMMARY */
+  .order-summary {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; height: fit-content; position: sticky; top: 80px;
+  }
+  .order-summary h2 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; }
+  .summary-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .summary-item:last-of-type { border: none; }
+  .summary-item .label { color: var(--muted); }
+  .summary-item .val { font-weight: 600; }
+  .summary-total { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-top: 2px solid var(--border); font-weight: 700; font-size: 1.1rem; margin-top: 4px; }
+  .summary-total .price { color: var(--accent); font-family: var(--font-display); font-size: 1.3rem; }
+  .payment-methods { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pay-method {
+    flex: 1; min-width: 80px; padding: 10px 8px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    text-align: center; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    transition: all .2s; background: #fff;
+  }
+  .pay-method.selected { border-color: var(--accent); background: rgba(0,200,150,0.05); color: var(--accent); }
+  .pay-method .pm-icon { font-size: 1.2rem; display: block; margin-bottom: 4px; }
+  .guarantee-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(0,200,150,0.06); border: 1px solid rgba(0,200,150,0.2);
+    border-radius: 10px; padding: 12px; margin-top: 12px;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  .guarantee-badge span { font-size: 1.2rem; }
+
+  /* SUCCESS */
+  .success-state { text-align: center; padding: 4rem 2rem; max-width: 560px; margin: 0 auto; }
+  .success-icon { font-size: 4rem; margin-bottom: 1.5rem; }
+  .success-state h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 800; margin-bottom: 1rem; }
+  .success-state p { color: var(--muted); line-height: 1.7; margin-bottom: 2rem; }
+  .credentials-box {
+    background: var(--primary); color: #fff; border-radius: var(--radius);
+    padding: 28px; text-align: left; margin-bottom: 2rem;
+  }
+  .credentials-box h3 { font-family: var(--font-display); font-size: 1rem; margin-bottom: 16px; color: var(--accent); }
+  .cred-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; }
+  .cred-item:last-child { border: none; }
+  .cred-item .key { color: rgba(255,255,255,0.5); }
+  .cred-item .val { font-family: monospace; font-size: 0.95rem; font-weight: 600; }
+
+  /* HIDDEN/VISIBLE */
+  .step-screen { display: none; }
+  .step-screen.active { display: block; }
+
+  /* Quantity */
+  .qty-control { display: flex; align-items: center; gap: 12px; }
+  .qty-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border);
+    background: #fff; cursor: pointer; font-size: 1.1rem; display: flex;
+    align-items: center; justify-content: center; transition: all .2s; font-weight: 600;
+  }
+  .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .qty-value { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; min-width: 30px; text-align: center; }
+
+  @media (max-width: 768px) {
+    .page-wrapper { padding: 2rem 1rem; }
+    .steps-bar { gap: 4px; }
+    .step-connector { width: 24px; }
+    .step-item span:not(.step-num-circle) { display: none; }
+    .form-section { padding: 20px; }
+    .order-summary { position: static; }
+  }
+
+  input[type="radio"] { accent-color: var(--accent); }
+  input[type="checkbox"] { accent-color: var(--accent); }
+
+  /* Loading overlay */
+  .loading-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(255,255,255,0.9); z-index: 200;
+    align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 48px; height: 48px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">LeadWase</a>
+  <a href="index.html" class="nav-back">← Retour à l'accueil</a>
+  <a href="login.html" class="btn btn-outline">Mon compte</a>
+</nav>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p style="color:var(--muted); font-size:0.9rem;">Traitement de votre commande…</p>
+</div>
+
+<div class="page-wrapper">
+  <!-- STEPS BAR -->
+  <div class="steps-bar">
+    <div class="step-item active" id="step-ind-1">
+      <div class="step-num-circle">1</div>
+      <span>Produit</span>
+    </div>
+    <div class="step-connector" id="conn-1"></div>
+    <div class="step-item" id="step-ind-2">
+      <div class="step-num-circle">2</div>
+      <span>Livraison</span>
+    </div>
+    <div class="step-connector" id="conn-2"></div>
+    <div class="step-item" id="step-ind-3">
+      <div class="step-num-circle">3</div>
+      <span>Paiement</span>
+    </div>
+    <div class="step-connector" id="conn-3"></div>
+    <div class="step-item" id="step-ind-4">
+      <div class="step-num-circle">4</div>
+      <span>Confirmation</span>
+    </div>
+  </div>
+
+  <!-- STEP 1: CHOOSE PRODUCT -->
+  <div class="step-screen active" id="screen-1">
+    <div class="page-header">
+      <h1>Choisissez votre carte</h1>
+      <p>Chaque carte est livrée avec NFC intégré et votre identifiant unique</p>
+    </div>
+    <div class="products-grid" id="productsGrid">
+      <div class="product-card" data-id="1" data-name="Carte Classique Noire" data-price="15000" onclick="selectProduct(this)">
+        <div class="product-img dark">
+          <div class="card-preview black">
+            <div class="card-preview-nfc"></div>
+            <div class="card-preview-logo">LW</div>
+            <div class="card-preview-name">Votre Nom</div>
+            <div class="card-preview-title">Votre titre · Entreprise</div>
+          </div>
+        </div>
+        <div class="product-info">
+          <span class="product-badge">Populaire</span>
+          <div class="product-name">Carte Classique Noire</div>
+          <div class="product-desc">Design élégant mat noir, NFC intégré, impression haute résolution</div>
+          <div class="product-price">15 000 <span>XOF</span></div>
+        </div>
+      </div>
+      <div class="product-card" data-id="2" data-name="Carte Blanche Premium" data-price="15000" onclick="selectProduct(this)">
+        <div class="product-img light">
+          <div class="card-preview white">
+            <div class="card-preview-nfc" style="border-color:rgba(0,0,0,0.2)"></div>
+            <div class="card-preview-logo" style="opacity:0.3; color:#000">LW</div>
+            <div class="card-preview-name" style="color:#0A0A0A">Votre Nom</div>
+            <div class="card-preview-title" style="color:#0A0A0A">Votre titre · Entreprise</div>
+          </div>
+        </div>
+        <div class="product-info">
+          <span class="product-badge">Nouveau</span>
+          <div class="product-name">Carte Blanche Premium</div>
+          <div class="product-desc">Finition blanche brillante, NFC intégré, design minimaliste raffiné</div>
+          <div class="product-price">15 000 <span>XOF</span></div>
+        </div>
+      </div>
+      <div class="product-card" data-id="3" data-name="Carte Gold Édition Limitée" data-price="25000" onclick="selectProduct(this)">
+        <div class="product-img gold">
+          <div class="card-preview gold-card">
+            <div class="card-preview-nfc"></div>
+            <div class="card-preview-logo">LW</div>
+            <div class="card-preview-name">Votre Nom</div>
+            <div class="card-preview-title">Votre titre · Entreprise</div>
+          </div>
+        </div>
+        <div class="product-info">
+          <span class="product-badge gold-badge">Édition Limitée</span>
+          <div class="product-name">Carte Gold Édition Limitée</div>
+          <div class="product-desc">Finition dorée premium, gravure laser, NFC haute performance</div>
+          <div class="product-price">25 000 <span>XOF</span></div>
+        </div>
+      </div>
+      <div class="product-card" data-id="4" data-name="Carte Verte NFC+" data-price="18000" onclick="selectProduct(this)">
+        <div class="product-img" style="background:#001a15">
+          <div class="card-preview green">
+            <div class="card-preview-nfc"></div>
+            <div class="card-preview-logo">LW</div>
+            <div class="card-preview-name">Votre Nom</div>
+            <div class="card-preview-title">Votre titre · Entreprise</div>
+          </div>
+        </div>
+        <div class="product-info">
+          <span class="product-badge">NFC+</span>
+          <div class="product-name">Carte Verte NFC+</div>
+          <div class="product-desc">Couleur signature LeadWase, NFC+ longue portée, matière recyclée</div>
+          <div class="product-price">18 000 <span>XOF</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:2rem;">
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:1rem;" id="selectHint">Sélectionnez une carte pour continuer</p>
+      <button class="btn btn-dark btn-lg" id="btn1" onclick="goStep(2)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: DELIVERY INFO -->
+  <div class="step-screen" id="screen-2">
+    <div class="checkout-layout">
+      <div>
+        <div class="form-section">
+          <h2>📦 Informations de livraison</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Prénom *</label>
+              <input type="text" id="firstName" placeholder="Jean-Pierre">
+              <div class="form-error" id="err-firstName">Champ requis</div>
+            </div>
+            <div class="form-group">
+              <label>Nom *</label>
+              <input type="text" id="lastName" placeholder="Koffi">
+              <div class="form-error" id="err-lastName">Champ requis</div>
+            </div>
+            <div class="form-group form-full">
+              <label>Adresse email *</label>
+              <input type="email" id="email" placeholder="jean@exemple.com">
+              <div class="form-hint">Vos identifiants seront envoyés à cette adresse</div>
+              <div class="form-error" id="err-email">Email invalide</div>
+            </div>
+            <div class="form-group">
+              <label>Téléphone (WhatsApp) *</label>
+              <input type="tel" id="phone" placeholder="+229 XX XX XX XX">
+              <div class="form-error" id="err-phone">Téléphone requis</div>
+            </div>
+            <div class="form-group">
+              <label>Pays</label>
+              <select id="country">
+                <option value="bj">🇧🇯 Bénin</option>
+                <option value="tg">🇹🇬 Togo</option>
+                <option value="sn">🇸🇳 Sénégal</option>
+                <option value="ci">🇨🇮 Côte d'Ivoire</option>
+                <option value="cm">🇨🇲 Cameroun</option>
+                <option value="gh">🇬🇭 Ghana</option>
+                <option value="ng">🇳🇬 Nigeria</option>
+                <option value="fr">🇫🇷 France</option>
+                <option value="other">Autre</option>
+              </select>
+            </div>
+            <div class="form-group form-full">
+              <label>Ville *</label>
+              <input type="text" id="city" placeholder="Cotonou">
+              <div class="form-error" id="err-city">Ville requise</div>
+            </div>
+            <div class="form-group form-full">
+              <label>Adresse complète *</label>
+              <textarea id="address" placeholder="Quartier, rue, point de repère…"></textarea>
+              <div class="form-error" id="err-address">Adresse requise</div>
+            </div>
+          </div>
+          <hr class="form-divider">
+          <h2>🎨 Personnalisation de votre carte</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nom sur la carte *</label>
+              <input type="text" id="cardName" placeholder="Jean-Pierre Koffi">
+            </div>
+            <div class="form-group">
+              <label>Titre / Poste</label>
+              <input type="text" id="cardTitle" placeholder="Directeur Commercial">
+            </div>
+            <div class="form-group form-full">
+              <label>Entreprise</label>
+              <input type="text" id="cardCompany" placeholder="TechCorp Bénin">
+            </div>
+            <div class="form-group">
+              <label>Quantité</label>
+              <div class="qty-control">
+                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                <span class="qty-value" id="qtyDisplay">1</span>
+                <button class="qty-btn" onclick="changeQty(1)">+</button>
+              </div>
+              <div class="form-hint">Réduction à partir de 3 cartes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="order-summary">
+        <h2>Récapitulatif</h2>
+        <div class="summary-item">
+          <span class="label" id="sum-product-name">—</span>
+          <span class="val" id="sum-product-price">—</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Quantité</span>
+          <span class="val" id="sum-qty">1</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Livraison</span>
+          <span class="val" id="sum-delivery">1 500 XOF</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Sous-total</span>
+          <span class="val" id="sum-subtotal">—</span>
+        </div>
+        <div class="summary-total">
+          <span>Total</span>
+          <span class="price" id="sum-total">—</span>
+        </div>
+        <button class="btn btn-dark btn-full btn-lg" onclick="goStep(3)">Passer au paiement →</button>
+        <button class="btn btn-outline btn-full" style="margin-top:8px;" onclick="goStep(1)">← Modifier le produit</button>
+        <div class="guarantee-badge">
+          <span>🔒</span>
+          <div>Paiement 100% sécurisé. Identifiants livrés par email après confirmation.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: PAYMENT -->
+  <div class="step-screen" id="screen-3">
+    <div class="checkout-layout">
+      <div>
+        <div class="form-section">
+          <h2>💳 Choisissez votre mode de paiement</h2>
+          <div class="payment-methods" style="flex-direction:column; gap:12px;">
+            <label class="pay-method" style="flex:unset; display:flex; align-items:center; gap:14px; cursor:pointer; padding:16px;">
+              <input type="radio" name="payment" value="mtn" checked onchange="selectPay(this)">
+              <span style="font-size:1.8rem;">📱</span>
+              <div>
+                <div style="font-weight:700;">MTN Mobile Money</div>
+                <div style="font-size:0.8rem; color:var(--muted);">Paiement instantané via USSD ou app MTN</div>
+              </div>
+            </label>
+            <label class="pay-method" style="flex:unset; display:flex; align-items:center; gap:14px; cursor:pointer; padding:16px;">
+              <input type="radio" name="payment" value="moov" onchange="selectPay(this)">
+              <span style="font-size:1.8rem;">📲</span>
+              <div>
+                <div style="font-weight:700;">Moov Money / Flooz</div>
+                <div style="font-size:0.8rem; color:var(--muted);">Paiement via Moov Africa</div>
+              </div>
+            </label>
+            <label class="pay-method" style="flex:unset; display:flex; align-items:center; gap:14px; cursor:pointer; padding:16px;">
+              <input type="radio" name="payment" value="wave" onchange="selectPay(this)">
+              <span style="font-size:1.8rem;">🌊</span>
+              <div>
+                <div style="font-weight:700;">Wave</div>
+                <div style="font-size:0.8rem; color:var(--muted);">Paiement via l'application Wave</div>
+              </div>
+            </label>
+            <label class="pay-method" style="flex:unset; display:flex; align-items:center; gap:14px; cursor:pointer; padding:16px;">
+              <input type="radio" name="payment" value="card" onchange="selectPay(this)">
+              <span style="font-size:1.8rem;">💳</span>
+              <div>
+                <div style="font-weight:700;">Carte Visa / Mastercard</div>
+                <div style="font-size:0.8rem; color:var(--muted);">Paiement sécurisé par carte bancaire</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Mobile Money Fields -->
+          <div id="momo-fields" style="margin-top:20px;">
+            <div class="form-grid">
+              <div class="form-group form-full">
+                <label>Numéro Mobile Money *</label>
+                <input type="tel" id="momoNumber" placeholder="+229 XX XX XX XX">
+                <div class="form-hint">Le numéro sur lequel la demande de paiement sera envoyée</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Fields -->
+          <div id="card-fields" style="margin-top:20px; display:none;">
+            <div class="form-grid">
+              <div class="form-group form-full">
+                <label>Numéro de carte</label>
+                <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+              </div>
+              <div class="form-group">
+                <label>Date d'expiration</label>
+                <input type="text" placeholder="MM/AA" maxlength="5">
+              </div>
+              <div class="form-group">
+                <label>CVV</label>
+                <input type="text" placeholder="123" maxlength="3">
+              </div>
+              <div class="form-group form-full">
+                <label>Nom sur la carte</label>
+                <input type="text" placeholder="JEAN PIERRE KOFFI">
+              </div>
+            </div>
+          </div>
+
+          <hr class="form-divider">
+          <p style="font-size:0.8rem; color:var(--muted); text-align:center;">
+            🔒 Paiement 100% sécurisé et crypté. Vos données bancaires ne sont jamais stockées.
+          </p>
+        </div>
+      </div>
+
+      <!-- SUMMARY SIDEBAR -->
+      <div class="order-summary">
+        <h2>Récapitulatif</h2>
+        <div class="summary-item">
+          <span class="label" id="sum-product-name2">—</span>
+          <span class="val" id="sum-product-price2">—</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Quantité</span>
+          <span class="val" id="sum-qty2">1</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Livraison</span>
+          <span class="val">1 500 XOF</span>
+        </div>
+        <div class="summary-total">
+          <span>Total à payer</span>
+          <span class="price" id="sum-total2">—</span>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="placeOrder()">✅ Confirmer et payer →</button>
+        <button class="btn btn-outline btn-full" style="margin-top:8px;" onclick="goStep(2)">← Modifier la livraison</button>
+        <div class="guarantee-badge" style="margin-top:12px;">
+          <span>📦</span>
+          <div>Livraison sous 3-5 jours ouvrés. Suivi par WhatsApp.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: SUCCESS -->
+  <div class="step-screen" id="screen-4">
+    <div class="success-state">
+      <div class="success-icon">🎉</div>
+      <h2>Commande confirmée !</h2>
+      <p>Félicitations ! Votre carte LeadWase est en cours de préparation. Vos identifiants d'accès à la plateforme vous ont été envoyés par email et WhatsApp.</p>
+
+      <div class="credentials-box">
+        <h3>🔑 Vos identifiants de connexion</h3>
+        <div class="cred-item">
+          <span class="key">Email</span>
+          <span class="val" id="cred-email">—</span>
+        </div>
+        <div class="cred-item">
+          <span class="key">Mot de passe provisoire</span>
+          <span class="val" id="cred-password">—</span>
+        </div>
+        <div class="cred-item">
+          <span class="key">Numéro de commande</span>
+          <span class="val" id="cred-order">—</span>
+        </div>
+      </div>
+
+      <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:16px; margin-bottom:2rem; text-align:left;">
+        <p style="font-size:0.85rem; color:#166534; line-height:1.6;">
+          <strong>Prochaines étapes :</strong><br>
+          1. Attendez la livraison de votre carte (3-5 jours ouvrés)<br>
+          2. Connectez-vous avec vos identifiants ci-dessus<br>
+          3. Personnalisez votre profil dans le dashboard<br>
+          4. Activez votre carte NFC et commencez à partager !
+        </p>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <a href="login.html" class="btn btn-dark btn-lg">Accéder à mon compte →</a>
+        <a href="index.html" class="btn btn-outline btn-lg">Retour à l'accueil</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedProduct = null;
+  let qty = 1;
+  const DELIVERY = 1500;
+
+  function selectProduct(card) {
+    document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedProduct = {
+      id: card.dataset.id,
+      name: card.dataset.name,
+      price: parseInt(card.dataset.price)
+    };
+    document.getElementById('btn1').disabled = false;
+    document.getElementById('selectHint').textContent = `✓ "${selectedProduct.name}" sélectionné`;
+    document.getElementById('selectHint').style.color = 'var(--accent)';
+    updateSummary();
+  }
+
+  function changeQty(delta) {
+    qty = Math.max(1, Math.min(10, qty + delta));
+    document.getElementById('qtyDisplay').textContent = qty;
+    updateSummary();
+  }
+
+  function updateSummary() {
+    if (!selectedProduct) return;
+    const subtotal = selectedProduct.price * qty;
+    const total = subtotal + DELIVERY;
+    const fmt = n => n.toLocaleString('fr-FR') + ' XOF';
+    ['', '2'].forEach(s => {
+      const el = n => document.getElementById(n + s);
+      el('sum-product-name') && (el('sum-product-name').textContent = selectedProduct.name);
+      el('sum-product-price') && (el('sum-product-price').textContent = fmt(selectedProduct.price));
+      el('sum-qty') && (el('sum-qty').textContent = qty);
+      el('sum-subtotal') && (el('sum-subtotal').textContent = fmt(subtotal));
+      el('sum-total') && (el('sum-total').textContent = fmt(total));
+    });
+  }
+
+  function goStep(n) {
+    if (n === 2) {
+      if (!validateStep2()) return;
+      updateSummary();
+    }
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('screen-' + i).classList.toggle('active', i === n);
+      const ind = document.getElementById('step-ind-' + i);
+      if (ind) {
+        ind.classList.toggle('active', i === n);
+        ind.classList.toggle('done', i < n);
+      }
+      if (i < 4) {
+        const conn = document.getElementById('conn-' + i);
+        if (conn) conn.classList.toggle('done', i < n);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validateStep2() {
+    const fields = ['firstName', 'lastName', 'email', 'phone', 'city', 'address'];
+    let valid = true;
+    fields.forEach(f => {
+      const el = document.getElementById(f);
+      const err = document.getElementById('err-' + f);
+      if (!el || !el.value.trim()) {
+        if (err) err.classList.add('show');
+        if (el) el.style.borderColor = 'var(--error)';
+        valid = false;
+      } else {
+        if (err) err.classList.remove('show');
+        if (el) el.style.borderColor = '';
+        if (f === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) {
+          if (err) err.classList.add('show');
+          el.style.borderColor = 'var(--error)';
+          valid = false;
+        }
+      }
+    });
+    return valid;
+  }
+
+  function selectPay(radio) {
+    document.getElementById('momo-fields').style.display = ['mtn','moov','wave'].includes(radio.value) ? 'block' : 'none';
+    document.getElementById('card-fields').style.display = radio.value === 'card' ? 'block' : 'none';
+    document.querySelectorAll('.pay-method').forEach(m => {
+      m.classList.toggle('selected', m.querySelector('input') && m.querySelector('input').value === radio.value);
+    });
+  }
+
+  function formatCard(input) {
+    let v = input.value.replace(/\D/g, '').substring(0, 16);
+    input.value = v.replace(/(.{4})/g, '$1 ').trim();
+  }
+
+  function generatePassword() {
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#';
+    return Array.from({length: 10}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  }
+
+  function generateOrderId() {
+    return 'LW-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+  }
+
+  function placeOrder() {
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.add('show');
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      const email = document.getElementById('email')?.value || 'votre@email.com';
+      const pwd = generatePassword();
+      const orderId = generateOrderId();
+      document.getElementById('cred-email').textContent = email;
+      document.getElementById('cred-password').textContent = pwd;
+      document.getElementById('cred-order').textContent = orderId;
+      goStep(4);
+    }, 2500);
+  }
+
+  // Init: select first product by default for better UX
+  window.addEventListener('load', () => {
+    selectProduct(document.querySelector('.product-card'));
+  });
+</script>
+</body>
+</html>
